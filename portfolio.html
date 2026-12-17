@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+
+<title>Portfolio - GuruNear</title>
+
+
+
+
+<link rel="stylesheet" href="css/style.css">
+
+<style>
+.top{display:grid;grid-template-columns:200px 1fr;gap:2rem;align-items:center;margin:2rem 0;padding:clamp(1rem,3vw,2rem);border:2px solid rgba(16,32,29,.16);border-radius:20px;background:rgba(255,255,255,.92)}
+.face{width:200px;height:200px;object-fit:cover;border-radius:50%;border:4px solid var(--ink);box-shadow:6px 6px 0 var(--chalk)}
+.top>div{min-width:0}.subj{overflow-wrap:anywhere}
+.tname{font-size:clamp(1.8rem,5vw,2.8rem)}
+.portfolio-page{
+  margin:1.5rem auto 2rem;
+  padding:clamp(1rem,3vw,2rem);
+  border-radius:24px;
+  background-color:var(--white);
+  box-shadow:0 12px 32px rgba(16,32,29,.14);
+}
+
+.subj{font:800 clamp(2.4rem,8vw,5.2rem)/1.05 'Baloo Da 2',sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--board);-webkit-text-stroke:2px var(--ink);margin:.2rem 0}
+
+@supports (background-clip:text) or (-webkit-background-clip:text){
+.subj{color:transparent;-webkit-background-clip:text;background-clip:text}
+}
+
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.8rem;margin:1rem 0 2rem}
+.facts div{background:#fff;border:2px solid var(--ink);border-radius:12px;padding:.6rem .9rem}
+.facts small{display:block;color:var(--mute)}
+.facts b{font-size:1.1rem}
+h2.sec{width:fit-content;padding:.25rem .75rem;border-radius:10px;background:#fff;font-size:1.8rem;margin:2.5rem 0 .3rem}
+.portfolio-page #noRev,.portfolio-page>p:last-child{width:fit-content;padding:.5rem .75rem;border-radius:8px;background:#fff}
+.demo-class{margin:2rem 0;padding:clamp(1rem,3vw,1.5rem);border:2px solid var(--ink);border-radius:16px;background:#fff;box-shadow:5px 5px 0 var(--ink)}
+.demo-class h2.sec{margin:0 0 .5rem;padding:0;background:transparent}
+.demo-class>p{max-width:760px}
+.demo-video-title{font-weight:800}
+.demo-video-player{overflow:hidden;border-radius:12px;background:#091b18}
+.demo-video-player video{display:block;width:100%;max-height:72vh}
+.demo-video-actions{display:flex;flex-wrap:wrap;gap:.75rem;margin-top:1rem}
+.demo-video-status{margin-bottom:0}
+
+.row2{overflow:hidden;position:relative}
+.mq{display:flex;width:max-content;will-change:transform}
+.mq>*{flex:none}
+.gi{cursor:zoom-in;transition:filter .3s}
+.gi img{width:100%;height:100%;object-fit:cover;border-radius:12px;border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink);display:block}
+
+.rv{background:#fff;border:2px solid var(--ink);border-radius:12px;padding:1rem;height:170px;overflow:hidden}
+.rv p{display:-webkit-box; line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin:.3rem 0}
+.about{white-space:pre-line}
+.phone{font:800 1.8rem 'Baloo Da 2';color:var(--board)}
+
+#lb{position:fixed;inset:0;background:#000d;display:grid;place-items:center;z-index:99}
+#lb[hidden]{display:none}
+#lbi{max-width:88vw;max-height:84vh;border-radius:10px;border:3px solid #fff}
+#lb button{position:absolute;background:var(--chalk);border:2px solid var(--ink);border-radius:50%;width:2.8rem;height:2.8rem;font-size:1.4rem;cursor:pointer}
+#lbx{top:1rem;right:1rem}
+#lbp{left:1rem}
+#lbn{right:1rem}
+
+@media(max-width:640px){
+.top{grid-template-columns:1fr;text-align:center}
+.face{margin:0 auto}
+}
+</style>
+</head>
+
+<body>
+
+<header id="nav"></header>
+<main class="wrap" id="page"></main>
+
+<div id="lb" hidden>
+<button id="lbx" aria-label="Close">×</button>
+<button id="lbp" aria-label="Previous">‹</button>
+<img id="lbi" alt="">
+<button id="lbn" aria-label="Next">›</button>
+</div>
+
+<script src="js/app.js"></script>
+
+<script>
+
+(()=>{
+const s=requireSession();
+if(!s)return;
+nav();
+
+const id=new URLSearchParams(location.search).get('id');
+let t=null;
+
+/* SUBJECT PICTURE BACKGROUNDS */
+
+const SUBJ={
+Physics:{e:['⚛️','🔭','🧲','💡','🌌','🚀'],c:['#1e3a8a','#0ea5e9']},
+Chemistry:{e:['🧪','⚗️','🔬','🧫','💧','🔥'],c:['#14532d','#84cc16']},
+Biology:{e:['🧬','🌿','🦠','🫀','🐞','🌱'],c:['#166534','#22c55e']},
+Mathematics:{e:['➗','📐','🧮','♾️','📏','🔢'],c:['#7c2d12','#f59e0b']},
+English:{e:['📚','✒️','📝','🔤','📖','🎭'],c:['#4c1d95','#a855f7']},
+Bengali:{e:['📖','✒️','🎶','🪔','📜','🌺'],c:['#9f1239','#fb7185']},
+Hindi:{e:['📖','✒️','🪔','📜','🕉️','🌺'],c:['#9a3412','#fb923c']},
+History:{e:['🏛️','⏳','🗺️','📜','⚔️','👑'],c:['#44403c','#a8a29e']},
+Geography:{e:['🌍','🧭','⛰️','🌋','🗺️','🏝️'],c:['#075985','#38bdf8']},
+Economics:{e:['💹','💰','📊','🏦','🪙','📈'],c:['#065f46','#34d399']},
+Accountancy:{e:['🧾','💰','🧮','📒','🏦','🪙'],c:['#134e4a','#2dd4bf']},
+'Computer Science':{e:['💻','🖥️','⌨️','🤖','🖱️','🌐'],c:['#1e1b4b','#6366f1']}
+};
+
+function styleSubject(el,name){
+
+const d=SUBJ[name]||{
+e:['📚','✏️','⭐','🎓','💡','🏫'],
+c:['#123B35','#2f7a6d']
+};
+
+const cells=d.e.map((m,i)=>
+`<text x="${(i%3)*24+2}" y="${Math.floor(i/3)*24+20}" font-size="20">${m}</text>`
+).join('');
+
+const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="72" height="48">${cells}</svg>`;
+
+el.style.backgroundImage=
+`url("data:image/svg+xml;utf8,${encodeURIComponent(svg)}"),linear-gradient(135deg,${d.c[0]},${d.c[1]})`;
+
+el.style.backgroundSize='72px 48px,100% 100%';
+}
+
+/* HELPERS */
+
+const stars=n=>{
+const rating=Math.max(0,Math.min(5,Math.round(Number(n)||0)));
+return '★'.repeat(rating)+'☆'.repeat(5-rating);
+};
+
+const avg=()=>{
+const ratings=(t.reviews||[]).map(r=>Number(r.stars)).filter(n=>Number.isFinite(n)&&n>=1&&n<=5);
+return ratings.length?ratings.reduce((sum,rating)=>sum+rating,0)/ratings.length:0;
+};
+
+const rafs={};
+const marqueeObservers={};
+
+/* INFINITE MARQUEE */
+
+function marquee(sel,items,o){
+
+const el=$(sel);
+cancelAnimationFrame(rafs[sel]);
+marqueeObservers[sel]?.disconnect();
+rafs[sel]=0;
+
+if(!el)return;
+
+const cw=el.clientWidth;
+const step=o.w+o.gap;
+const setW=items.length*step;
+const copies=2+Math.ceil(cw/setW);
+
+const track=$('.mq',el);
+track.innerHTML=Array(copies).fill(items.join('')).join('');
+
+const nodes=[...track.children];
+
+nodes.forEach(n=>{
+n.style.width=o.w+'px';
+n.style.height=o.h+'px';
+n.style.marginRight=o.gap+'px';
+});
+
+el.style.padding=(o.h*(o.scale-1)/2+14)+'px 0';
+
+let x=o.dir>0?-setW:0;
+let paused=false;
+
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+if(calm){
+track.style.transform='translateX(0)';
+return;
+}
+
+el.onmouseenter=()=>paused=true;
+el.onmouseleave=()=>paused=false;
+
+let visible=!('IntersectionObserver' in window);
+function frame(){
+if(!visible){rafs[sel]=0;return}
+
+if(!paused){
+x+=o.dir*o.speed;
+
+if(o.dir>0&&x>=0)x-=setW;
+if(o.dir<0&&x<=-setW)x+=setW;
+}
+
+track.style.transform=`translateX(${x}px)`;
+
+if(o.scale>1)nodes.forEach((n,i)=>{
+
+const k=Math.max(
+0,
+1-Math.abs(x+i*step+o.w/2-cw/2)/step
+);
+
+n.style.transform=`scale(${1+(o.scale-1)*k})`;
+n.style.zIndex=Math.round(k*10);
+
+});
+
+rafs[sel]=requestAnimationFrame(frame);
+
+}
+if('IntersectionObserver' in window){
+marqueeObservers[sel]=new IntersectionObserver(([entry])=>{
+visible=entry.isIntersecting;
+if(visible&&!rafs[sel])rafs[sel]=requestAnimationFrame(frame);
+else if(!visible&&rafs[sel]){cancelAnimationFrame(rafs[sel]);rafs[sel]=0}
+});
+marqueeObservers[sel].observe(el);
+}else rafs[sel]=requestAnimationFrame(frame);
+
+}
+
+/* MAIN PAGE */
+
+function start(){
+
+const p=t;
+const pics=t.gallery?.length?t.gallery:[t.photo];
+
+$('#page').classList.add('portfolio-page');
+
+const fact=(bn,en,v)=>
+`<div><small>${bn} · ${en}</small><b>${esc(v||'—')}</b></div>`;
+
+$('#page').innerHTML=`
+
+<section class="top">
+
+<img class="face" src="${t.photo}" alt="${esc(t.name)}">
+
+<div>
+<h1 class="tname">${esc(t.name)}</h1>
+<div class="subj" id="subj">${esc(t.subject)}</div>
+<p>${esc(t.centre||'')}</p>
+</div>
+
+</section>
+
+<section class="facts">
+
+${fact('অঞ্চল','Region',t.region)}
+${fact('জেলা','District',t.district)}
+${fact('রাজ্য','State',t.state)}
+${fact('দেশ','Country',t.country)}
+${fact('বোর্ড','Board',t.board||p.board)}
+${fact('স্ট্রিম','Stream',t.stream||p.stream)}
+
+</section>
+
+<section class="demo-class" id="demoClass" aria-labelledby="demoClassHeading" hidden>
+<h2 class="sec" id="demoClassHeading">Demo class</h2>
+<p>Students are invited to watch this sample lesson to get a sense of the teacher’s explanations and teaching style. Use it to help decide whether the class is a good fit for your learning needs.</p>
+<p class="demo-video-title" id="demoVideoTitle"></p>
+<div class="demo-video-player">
+<video id="demoPlayer" controls playsinline preload="metadata" aria-label="Teacher demo class video"></video>
+</div>
+<div class="demo-video-actions">
+<button class="btn dark" id="playDemo" type="button">Play demo class</button>
+<button class="btn alt" id="fullscreenDemo" type="button">Watch full screen</button>
+</div>
+<p class="err demo-video-status" id="demoVideoStatus" role="status"></p>
+</section>
+
+<h2 class="sec">
+Gallery
+<small style="font-size:1rem;color:var(--mute)">
+(ছবি – click to enlarge)
+</small>
+</h2>
+
+<div class="row2" id="rowA"><div class="mq"></div></div>
+<div class="row2" id="rowB"><div class="mq"></div></div>
+
+<div class="two" style="margin-top:2rem">
+
+<div class="card">
+<h3>About / পরিচিতি</h3>
+<p class="about">${esc(t.about)}</p>
+</div>
+
+<div class="card">
+
+<h3>Contact / যোগাযোগ</h3>
+
+<a class="phone" href="tel:${esc(t.phone)}">${esc(t.phone)}</a>
+
+<table style="margin-top:.8rem">
+
+<tr>
+<th>${esc(t.subject)} fee</th>
+<td>₹${t.monthly} / month</td>
+</tr>
+
+<tr>
+<th>Entry fee</th>
+<td>${t.entry?'₹'+t.entry:'None'}</td>
+</tr>
+
+</table>
+
+<p style="margin-top:.8rem">
+GuruNear rating:
+<span class="stars">${stars(t.platform||4)}</span>
+${(t.platform||4).toFixed(1)}
+</p>
+
+<p>Students: <span id="avg"></span></p>
+
+</div>
+</div>
+
+<h2 class="sec">
+Reviews
+<small style="font-size:1rem;color:var(--mute)">
+(মতামত)
+</small>
+</h2>
+
+<div class="row2" id="rowR"><div class="mq"></div></div>
+
+<p id="noRev" class="hint" hidden>
+No reviews yet. Write the first one below!
+</p>
+
+<section class="card" style="margin:2rem 0 3rem" id="rform">
+
+<h3>Write a review / আপনার মতামত দিন</h3>
+
+<form id="rf">
+
+<div class="row">
+<div>
+<label for="rs">Rating</label>
+<select id="rs">
+<option value="5">5 ★</option>
+<option value="4">4 ★</option>
+<option value="3">3 ★</option>
+<option value="2">2 ★</option>
+<option value="1">1 ★</option>
+</select>
+</div>
+
+</div>
+
+<label for="rt">Your review</label>
+<textarea id="rt" rows="3" maxlength="300" required></textarea>
+
+<p class="err" id="rerr" role="alert"></p>
+
+<button class="btn dark">Post review</button>
+
+</form>
+</section>
+
+<p style="margin-bottom:3rem">
+<a href="home.html">← Back to teachers</a>
+</p>
+
+`;
+
+const loadDemoClass=async()=>{
+  if(!t.demoVideo)return;
+  const section=$('#demoClass'),video=$('#demoPlayer'),status=$('#demoVideoStatus');
+  section.hidden=false;
+  try{
+    if(!t.demoVideo.url)throw new Error('The demo video URL is unavailable.');
+    video.src=t.demoVideo.url;
+    $('#demoVideoTitle').textContent=t.demoVideo.title||'Demo class';
+    video.onerror=()=>{status.textContent='This video could not be played. Try an MP4 or WebM file.'};
+    $('#playDemo').onclick=async()=>{
+      try{await video.play();status.textContent=''}
+      catch(error){status.textContent=error instanceof Error?`Could not play the video: ${error.message}`:'Could not play the video.'}
+    };
+    $('#fullscreenDemo').onclick=async()=>{
+      try{
+        if(video.requestFullscreen)await video.requestFullscreen();
+        else if(video.webkitEnterFullscreen)video.webkitEnterFullscreen();
+        else throw new Error('Full-screen playback is not supported in this browser.');
+      }catch(error){
+        status.textContent=error instanceof Error?error.message:'Could not open full screen.';
+      }
+    };
+  }catch(error){
+    status.textContent=error instanceof Error?error.message:'Could not load the demo video.';
+  }
+};
+loadDemoClass();
+
+styleSubject($('#subj'),t.subject);
+
+if(t.isOwn){
+
+$('#rform').innerHTML=
+'<h3>This is your own portfolio</h3><p>Other people can review you here. Use the 👤 icon to edit your details.</p>';
+
+}else{
+
+$('#rf').onsubmit=async e=>{
+
+e.preventDefault();
+
+const text=$('#rt').value.trim();
+
+if(!text)return $('#rerr').textContent='Please write your review.';
+
+try{
+const result=await saveReview(t.id,+$('#rs').value,text);
+t.reviews=result.reviews;
+}catch(error){
+$('#rerr').textContent=error instanceof Error?error.message:'Could not save your review.';
+return;
+}
+
+$('#rt').value='';
+$('#rerr').textContent='';
+
+drawReviews();
+
+$('#rowR').scrollIntoView({
+behavior:'smooth',
+block:'center'
+});
+
+};
+
+}
+
+/* LIGHTBOX */
+
+let cur=0;
+const lb=$('#lb');
+
+const show=i=>{
+cur=(i+pics.length)%pics.length;
+$('#lbi').src=pics[cur];
+lb.hidden=false;
+};
+
+$('#lbx').onclick=()=>lb.hidden=true;
+$('#lbp').onclick=()=>show(cur-1);
+$('#lbn').onclick=()=>show(cur+1);
+
+lb.onclick=e=>{
+if(e.target===lb)lb.hidden=true;
+};
+
+addEventListener('keydown',e=>{
+
+if(lb.hidden)return;
+
+if(e.key==='Escape')lb.hidden=true;
+if(e.key==='ArrowLeft')show(cur-1);
+if(e.key==='ArrowRight')show(cur+1);
+
+});
+
+['#rowA','#rowB'].forEach(r=>
+$(r).onclick=e=>{
+const g=e.target.closest('.gi');
+if(g)show(+g.dataset.g);
+}
+);
+
+const build=()=>{
+
+const small=innerWidth<600;
+const w=small?150:220;
+const h=Math.round(w*.72);
+
+const mk=(a,off)=>a.map((src,i)=>
+`<div class="gi" data-g="${off+i}">
+<img src="${src}" alt="Picture ${off+i+1}">
+</div>`
+);
+
+const A=pics.slice(0,5);
+const B=pics.slice(5,10);
+
+marquee('#rowA',mk(A,0),{
+dir:1,speed:.9,w,h,gap:22,scale:1.3
+});
+
+$('#rowB').hidden=!B.length;
+
+if(B.length)
+marquee('#rowB',mk(B,5),{
+dir:-1,speed:.9,w,h,gap:22,scale:1.3
+});
+
+drawReviews();
+
+};
+
+build();
+
+let tm;
+
+addEventListener('resize',()=>{
+clearTimeout(tm);
+tm=setTimeout(build,250);
+});
+
+}
+
+/* REVIEWS */
+
+function drawReviews(){
+
+const r=t.reviews||[];
+const a=avg();
+
+$('#avg').innerHTML=a
+?`<span class="stars">${stars(a)}</span> ${a.toFixed(1)} (${r.length})`
+:'No ratings yet';
+
+$('#noRev').hidden=!!r.length;
+$('#rowR').hidden=!r.length;
+
+if(!r.length)return;
+
+const nm=x=>x.name||String(x.by).split('@')[0];
+
+marquee('#rowR',
+r.map(x=>`
+<div class="rv">
+<span class="stars">${stars(x.stars)}</span>
+<p>${esc(x.text||'')}</p>
+<b>— ${esc(nm(x))}</b>
+</div>
+`),
+{dir:-1,speed:.7,w:280,h:170,gap:18,scale:1}
+);
+
+}
+
+getTeachersWithPhotos({id}).then(teachers=>{
+  t=teachers[0]||null;
+  if(t)start();
+  else $('#page').innerHTML='<p style="margin:2rem 0">Teacher not found. <a href="home.html">Back to home</a></p>';
+}).catch(error=>{
+  $('#page').textContent=error instanceof Error?error.message:'Could not load portfolio images.';
+});
+
+})();
+</script>
+</body>
+</html>

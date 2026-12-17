@@ -1,0 +1,158 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GuruNear – Find a teacher near you</title><link rel="stylesheet" href="css/style.css"></head><body>
+<header id="nav" aria-label="Main navigation">
+  <a class="logo" href="index.html" aria-label="GuruNear home">
+    <img class="logo-mark" src="image/gurunear-mark.jpg" alt="">
+    <span class="logo-word">Guru<span>Near</span></span>
+  </a>
+  <a class="about-link" href="#team">About Us</a>
+</header>
+
+<section class="hero" id="hero">
+  <span class="sym" style="top:8%;left:6%">π</span><span class="sym" style="top:18%;right:8%;animation-delay:-3s">Aa</span>
+  <span class="sym" style="bottom:12%;left:10%;animation-delay:-6s">H₂O</span><span class="sym" style="bottom:20%;right:6%;animation-delay:-2s">∑</span>
+  <span class="sym" style="top:50%;left:42%;animation-delay:-5s;font-size:3rem">E=mc²</span>
+  <div class="inner">
+    <h1>Find the teacher next door</h1>
+    <p class="bn">আপনার অঞ্চলের সেরা শিক্ষককে খুঁজুন</p>
+    <p class="sub">Students find trusted teachers in their own region. Teachers show their work in a portfolio of their own.</p>
+    <div class="cta">
+      <a class="btn" id="studentBtn" href="account.html?role=student">Continue as a Student</a>
+      <a class="btn alt" href="account.html?role=teacher">Continue as a Teacher</a>
+    </div>
+  </div>
+</section>
+
+<section class="section"><div class="wrap">
+  <h2>Why GuruNear? <small style="font-size:1rem;color:var(--mute)">(কেন GuruNear?)</small></h2>v
+  <div class="two">
+    <div class="card"><h3>For students</h3><p>Tell us your board, stream and subjects. We show teachers close to you, with fees, photos and ratings in one place.</p></div>
+    <div class="card"><h3>For teachers</h3><p>Upload your photo, up to 10 pictures of your classroom, your fees and a short bio. Edit them any time.</p></div>
+  </div>
+</div></section>
+
+<section class="section team" id="team"><div class="wrap">
+  <h2 class="team-title">Meet the team</h2>
+  <div class="team-marquees" aria-label="GuruNear team members">
+    <div class="team-row">
+      <div class="team-track">
+        <div class="team-set">
+          <div class="dev"><img class="photo" src="image/shreya-mukherjee.jpeg" alt="Shreya Mukherjee"><h3>SHREYA MUKHERJEE</h3><p class="dev-title">Project Lead</p><p>Responsible for the initial project vision, conceptualization, planning, team coordination, and project management.</p></div>
+          <div class="dev"><img class="photo" src="image/saptarshi-biswas.jpeg" alt="Saptarshi Biswas"><h3>SAPTARSHI BISWAS</h3><p class="dev-title">Lead Developer &amp; Designer</p><p>Responsible for the <b>overall development, coding, implementation, website design,</b> and technical execution of the platform.</p></div>
+          <div class="dev"><img class="photo" src="image/aarin-kar.png" alt="Aarin Kar"><h3>AARIN KAR</h3><p class="dev-title">Platform Foundation</p><p>Contributed the platform foundation, ideas, conceptual discussions, and creative support throughout the project.</p></div>
+        <div class="dev"><img class="photo" src="image/taniya-khatun.jpeg" alt="Taniya Khatun"><h3>TANIYA KHATUN</h3><p class="dev-title">Brand Identity</p><p>Contributed the website's name, helping establish its identity and brand recognition.</p></div>
+          <div class="dev"><img class="photo" src="image/profile.jpg" alt="Jishnu Mondal"><h3>JISHNU MONDAL</h3><p class="dev-title">JavaScript &amp; Technical Support</p><p>Contributed to JavaScript-related development, technical ideas, problem-solving, and collaborative support.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<footer>© 2026 GuruNear · Made with HTML, CSS &amp; JavaScript</footer>
+
+<script src="js/vendor/three-r134.min.js"></script>
+<script src="js/vendor/vanta-birds-0.5.24.min.js"></script>
+<script>
+if(window.VANTA && window.THREE && !matchMedia('(prefers-reduced-motion: reduce)').matches){
+  try{
+    VANTA.BIRDS({
+      el: "#hero",
+      mouseControls: true,
+      touchControls: true,
+      gyroControls: false,
+      minHeight: 200.00,
+      minWidth: 200.00,
+      scale: 1.00,
+      scaleMobile: 1.00,
+      backgroundColor: 0x123b35,
+      color1: 0x586622,
+      color2: 0x7b8986,
+      colorMode: "variance",
+      birdSize: 1.2,
+      quantity: 6
+    });
+  }catch(error){console.warn('Hero background animation is unavailable.',error)}
+}
+</script>
+
+<script>
+const teamRows=[...document.querySelectorAll('.team-row')];
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+  teamRows.forEach(row=>{
+    const track=row.querySelector('.team-track');
+    const duplicate=track.querySelector('.team-set').cloneNode(true);
+    duplicate.setAttribute('aria-hidden','true');
+    track.appendChild(duplicate);
+  });
+
+  const teamSection=document.querySelector('.team');
+  let teamFrame=0,lastHighlight=0;
+  function highlightTeamCenter(now){
+    if(now-lastHighlight>=120){
+      lastHighlight=now;
+      const center=innerWidth/2;
+      teamRows.forEach(row=>{
+        let nearest=null,distance=Infinity;
+        row.querySelectorAll('.dev').forEach(card=>{
+          const bounds=card.getBoundingClientRect();
+          const offset=Math.abs(bounds.left+bounds.width/2-center);
+          if(offset<distance){nearest=card;distance=offset}
+        });
+        const active=row.querySelector('.dev.is-centered');
+        if(active!==nearest){
+          active?.classList.remove('is-centered');
+          nearest?.classList.add('is-centered');
+        }
+      });
+    }
+    teamFrame=requestAnimationFrame(highlightTeamCenter);
+  }
+  if('IntersectionObserver' in window){
+    const observer=new IntersectionObserver(([entry])=>{
+      if(entry.isIntersecting&&!teamFrame)teamFrame=requestAnimationFrame(highlightTeamCenter);
+      else if(!entry.isIntersecting&&teamFrame){cancelAnimationFrame(teamFrame);teamFrame=0}
+    });
+    observer.observe(teamSection);
+  }else teamFrame=requestAnimationFrame(highlightTeamCenter);
+}
+</script>
+
+<!-- Rocket launch on "Continue as a Student" -->
+<script>
+const ROCKET = `
+<svg viewBox="0 0 120 260" aria-hidden="true">
+  <g class="flame">
+    <path d="M42 190 Q60 270 78 190 Z" fill="#ff9d00"/>
+    <path d="M51 190 Q60 240 69 190 Z" fill="#ffe14d"/>
+  </g>
+  <path d="M32 140 L6 198 L42 180 Z" fill="#e63946" stroke="#10201D" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M88 140 L114 198 L78 180 Z" fill="#e63946" stroke="#10201D" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M60 5 C97 45 97 125 86 192 L34 192 C23 125 23 45 60 5 Z" fill="#f1faee" stroke="#10201D" stroke-width="4"/>
+  <path d="M60 5 C73 18 82 33 87 55 L33 55 C38 33 47 18 60 5 Z" fill="#e63946" stroke="#10201D" stroke-width="4" stroke-linejoin="round"/>
+  <circle cx="60" cy="102" r="24" fill="#8ecae6" stroke="#10201D" stroke-width="4"/>
+  <circle cx="60" cy="102" r="15" fill="#ffd7a8"/>
+  <circle cx="55" cy="99" r="2.2" fill="#10201D"/><circle cx="65" cy="99" r="2.2" fill="#10201D"/>
+  <path d="M53 106 Q60 113 67 106" fill="none" stroke="#10201D" stroke-width="2.5" stroke-linecap="round"/>
+  <rect x="34" y="160" width="52" height="8" fill="#c8d837" stroke="#10201D" stroke-width="3"/>
+</svg>`;
+
+function launchRocket(url){
+  const o = document.createElement('div');
+  o.id = 'launch';
+  let streaks = '';
+  for(let i=0;i<45;i++){
+    const left = Math.random()*100, h = 12+Math.random()*22, d = .35+Math.random()*.4, delay = -Math.random();
+    streaks += `<i class="streak" style="left:${left}%;height:${h}vh;animation-duration:${d}s;animation-delay:${delay}s;opacity:${.4+Math.random()*.6}"></i>`;
+  }
+  o.innerHTML = streaks + `<div class="go">Let's go! 🚀</div><div class="rocket">${ROCKET}</div>`;
+  document.body.appendChild(o);
+  setTimeout(()=>{ location.href = url }, 1700);
+}
+
+document.getElementById('studentBtn').addEventListener('click', e=>{
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches) return; // skip animation, just go
+  e.preventDefault();
+  launchRocket(e.currentTarget.href);
+});
+</script>
+
+</body></html>

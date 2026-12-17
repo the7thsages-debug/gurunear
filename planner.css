@@ -1,0 +1,62 @@
+:root{--ink:#10201d;--board:#123b35;--chalk:#c8d837;--paper:#f7f8f2;--white:#fff;--mute:#62706d;--coral:#e56854}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:1rem/1.55 system-ui,sans-serif}
+button,input,textarea,select{font:inherit}
+[hidden]{display:none!important}
+.top{min-height:68px;padding:.7rem max(1rem,calc((100% - 900px)/2));display:flex;align-items:center;justify-content:space-between;gap:1rem;background:var(--board);color:#fff;border-bottom:3px solid var(--ink)}
+.brand{display:inline-flex;align-items:center;gap:.55rem;color:inherit;text-decoration:none;font-weight:800}
+.brand img{display:block;width:48px;height:48px;object-fit:contain;background:#000;border-radius:8px}
+.brand span{white-space:nowrap}
+.stats{display:flex;gap:1rem}
+.secondary,.primary{border:2px solid var(--ink);border-radius:999px;padding:.55rem .95rem;font-weight:700;cursor:pointer}
+.primary{background:var(--chalk);color:var(--ink)}
+.secondary{background:#fff;color:var(--ink)}
+.primary:disabled,.secondary:disabled{opacity:.55;cursor:wait}
+main{width:min(900px,calc(100% - 2rem));margin:2rem auto 4rem}
+h1,h2,h3{line-height:1.15;margin:.3rem 0}
+h1{font-size:clamp(2rem,6vw,3rem)}
+.lead{color:var(--mute);font-size:1.08rem}
+form{display:grid;gap:1rem}
+label{display:grid;gap:.35rem;font-weight:700}
+input,textarea,select{width:100%;padding:.7rem .8rem;border:2px solid #c9d2cf;border-radius:10px;background:#fff;color:var(--ink)}
+input:focus,textarea:focus,select:focus,button:focus-visible,a:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+textarea{resize:vertical}
+fieldset{border:0;padding:0}
+legend{font-weight:700;margin-bottom:.35rem}
+.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+.days-check{display:flex;flex-wrap:wrap;gap:.5rem}
+.days-check label{display:flex;align-items:center;gap:.35rem;padding:.45rem .65rem;border:1px solid #c9d2cf;border-radius:999px;background:#fff}
+.days-check input{width:auto}
+.error,.notice{padding:.75rem;border-radius:10px}
+.error{background:#fff0ee;color:#8e2718;white-space:pre-line}
+.notice{background:#fff8d8;color:#554b16}
+.small{color:var(--mute);font-size:.92rem}
+.progress{height:12px;overflow:hidden;border:1px solid var(--ink);border-radius:999px;background:#fff}
+.progress>div{height:100%;width:0;background:var(--chalk);transition:width .25s ease}
+.plan-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:1rem}
+.plan-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:.5rem}
+.tabs{display:flex;gap:.5rem;margin:1.25rem 0}
+.tab{border:2px solid var(--ink);border-radius:999px;background:#fff;padding:.45rem .8rem;font-weight:700;cursor:pointer}
+.tab.active{background:var(--chalk)}
+.week-card,.day-card,.subject-card{margin:.75rem 0;padding:1rem;border:2px solid var(--ink);border-radius:14px;background:#fff}
+.week-card h2{margin-bottom:.75rem}
+.day-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:.75rem}
+.session{display:grid;grid-template-columns:1fr auto;gap:.5rem;padding:.75rem;border:1px solid #c9d2cf;border-radius:10px}
+.session.done{background:#eff5ca}
+.session-title{font-weight:800}
+.session-meta{color:var(--mute);font-size:.85rem}
+.session-actions{display:flex;align-items:center;gap:.35rem}
+.complete-btn{width:2.2rem;height:2.2rem;border:2px solid var(--ink);border-radius:50%;background:#fff;cursor:pointer;font-weight:800}
+.session.done .complete-btn{background:var(--chalk)}
+.reschedule-btn{border:0;background:transparent;color:#365c55;text-decoration:underline;cursor:pointer}
+.subject-bar{height:10px;margin:.4rem 0 1rem;border-radius:999px;background:#e8edeb;overflow:hidden}
+.subject-bar>div{height:100%;background:var(--board)}
+.loader{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:.7rem;background:#10201dcc;color:#fff;z-index:5}
+.loader p{margin:0}
+.spinner{width:42px;height:42px;border:4px solid #ffffff66;border-top-color:var(--chalk);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(max-width:560px){
+  .top{flex-wrap:wrap}.row,.plan-heading{grid-template-columns:1fr}.row{display:grid}
+  .plan-heading{display:grid}.plan-actions{justify-content:flex-start}.day-grid{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}

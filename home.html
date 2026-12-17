@@ -1,0 +1,59 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Teachers – GuruNear</title><link rel="stylesheet" href="css/style.css"></head><body>
+<header id="nav"></header>
+<main class="wrap home-page">
+  <div class="toolbar">
+    <div><h1 id="hello"></h1><p class="hint" id="sub"></p></div>
+    <div class="filters">
+      <select id="subjectFilter" aria-label="Filter teachers by subject"></select>
+      <input id="q" type="search" placeholder="Search teacher or region / খুঁজুন" aria-label="Search teachers">
+    </div>
+  </div>
+  <div class="subject-list" id="grid"></div>
+</main>
+<script src="js/app.js"></script>
+<script>
+(()=>{
+const s=requireSession();if(!s)return;nav();
+const me=getProfile(s.email);
+if(!me){location.href='info.html';return}
+const firstName=String(me.name||'Student').trim().split(/\s+/)[0];
+$('#hello').textContent=`Hello, ${firstName||'Student'}`;
+$('#sub').textContent=s.role==='student'?'Teachers near you are shown first. · আপনার কাছের শিক্ষকরা আগে':'All teachers on GuruNear.';
+const near=t=>t.district===me.district?2:t.state===me.state?1:0;
+fillSelect($('#subjectFilter'),SUBJECTS,'All subjects');
+let teachers=[];
+function render(){
+  const q=$('#q').value.toLowerCase();
+  const selectedSubject=$('#subjectFilter').value;
+  const list=teachers.filter(t=>(!selectedSubject||t.subject===selectedSubject)
+    &&`${t.name||''} ${t.subject||''} ${t.region||''}`.toLowerCase().includes(q))
+    .sort((a,b)=>s.role==='student'?near(b)-near(a):0);
+  const grouped=new Map();
+  list.forEach(t=>{
+    const subject=t.subject||'Other';
+    if(!grouped.has(subject))grouped.set(subject,[]);
+    grouped.get(subject).push(t);
+  });
+  const orderedSubjects=[...grouped.keys()].sort((a,b)=>a.localeCompare(b));
+  $('#grid').innerHTML=orderedSubjects.length?orderedSubjects.map(subject=>{
+    const teachers=grouped.get(subject);
+    return `<section class="subject-group">
+      <h2 class="subject-heading">${esc(subject)} <small>(${teachers.length})</small></h2>
+      <div class="grid">${teachers.map(t=>`
+       <article class="tcard"><img src="${t.photo}" alt="${esc(t.name)}">
+        <div class="body"><h3>${esc(t.name)}${t.isOwn?' (You)':''}</h3>
+         <span class="tag">${esc(t.subject)}</span><span class="tag ${near(t)===2?'near':''}">${esc(t.region||t.district)}</span><br>
+        <a class="visit" href="portfolio.html?id=${encodeURIComponent(t.id)}">View portfolio</a></div></article>`).join('')}</div>
+    </section>`;
+  }).join(''):'<p>No teachers match these filters. Try another subject or search.</p>';
+}
+$('#q').oninput=render;$('#subjectFilter').onchange=render;
+getTeachersWithPhotos({includeGallery:false}).then(list=>{
+  teachers=list;
+  fillSelect($('#subjectFilter'),[...new Set([...SUBJECTS,...teachers.map(t=>t.subject).filter(Boolean)])],'All subjects');
+  render();
+}).catch(error=>{
+  $('#grid').textContent=error instanceof Error?error.message:'Could not load portfolios.';
+});
+})();
+</script></body></html>

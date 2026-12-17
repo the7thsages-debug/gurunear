@@ -1,0 +1,25 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "GuruNear: Install server dependencies",
+      "type": "shell",
+      "command": "npm",
+      "args": ["ci"],
+      "options": {
+        "cwd": "${workspaceFolder}\\server"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "GuruNear: Start local server",
+      "type": "shell",
+      "command": "npm",
+      "args": ["run", "dev"],
+      "options": {
+        "cwd": "${workspaceFolder}\\server"
+      },
+      "problemMatcher": []
+    }
+  ]
+}

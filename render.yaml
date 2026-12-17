@@ -1,0 +1,36 @@
+services:
+  - type: web
+    name: gurunear
+    runtime: node
+    plan: free
+    rootDir: server
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "20"            # quoted: Render env values must be strings
+      - key: NODE_ENV
+        value: "production"
+      - key: MONGO_URI
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      # Free AI (set at least one key in the Render dashboard; both = automatic fallback)
+      - key: AI_PROVIDER
+        value: "gemini"        # or: groq
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        sync: false            # optional override
+      - key: GROQ_MODEL
+        sync: false            # optional override
+      # Storage guards for the free 512 MB Atlas cluster
+      - key: MAX_IMAGE_MB
+        value: "2"
+      - key: MAX_VIDEO_MB
+        value: "15"
+      - key: MAX_MEDIA_MB
+        value: "350"

@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#123b35">
+  <title>Sign in or create an account – GuruNear</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header id="nav" aria-label="Main navigation">
+    <a class="logo" href="index.html" aria-label="GuruNear home">
+      <img class="logo-mark" src="image/gurunear-mark.jpg" alt="">
+      <span class="logo-word">Guru<span>Near</span></span>
+    </a>
+  </header>
+  <main class="auth-page">
+    <section class="card auth-card" aria-labelledby="authTitle">
+      <p class="auth-kicker" id="roleLabel"></p>
+      <h1 id="authTitle">Welcome to GuruNear</h1>
+      <p class="hint" id="authDescription">Sign in to your account or create one to continue.</p>
+      <div class="auth-switch" role="group" aria-label="Account action">
+        <button type="button" id="loginTab" aria-pressed="true">Sign in</button>
+        <button type="button" id="registerTab" aria-pressed="false">Create account</button>
+      </div>
+      <form id="authForm" novalidate>
+        <label for="email">Email address</label>
+        <input id="email" name="email" type="email" autocomplete="email" maxlength="254" required>
+        <label for="password">Password</label>
+        <div class="password-field">
+          <input id="password" name="password" type="password" autocomplete="current-password" required>
+          <button type="button" class="password-toggle" id="passwordToggle" aria-label="Show password" aria-pressed="false">Show</button>
+        </div>
+        <p class="hint auth-note" id="passwordHint" hidden>Use at least 8 characters. Your email does not need to be verified.</p>
+        <p class="err" id="authError" role="alert" aria-live="polite"></p>
+        <button class="btn dark auth-submit" id="submitButton" type="submit">Sign in</button>
+      </form>
+      <a class="auth-back" href="index.html">← Back to GuruNear</a>
+    </section>
+  </main>
+  <script src="js/app.js"></script>
+  <script>
+    (() => {
+      const role = new URLSearchParams(location.search).get('role');
+      if (role !== 'student' && role !== 'teacher') {
+        location.replace('index.html');
+        return;
+      }
+
+      $('#roleLabel').textContent = `Continue as a ${role}`;
+      const form = $('#authForm');
+      const email = $('#email');
+      const password = $('#password');
+      const loginTab = $('#loginTab');
+      const registerTab = $('#registerTab');
+      const submitButton = $('#submitButton');
+      const error = $('#authError');
+      let mode = 'login';
+      let busy = false;
+
+      function setMode(nextMode) {
+        if (busy) return;
+        mode = nextMode;
+        const registering = mode === 'register';
+        loginTab.setAttribute('aria-pressed', String(!registering));
+        registerTab.setAttribute('aria-pressed', String(registering));
+        submitButton.textContent = registering ? 'Create account' : 'Sign in';
+        password.autocomplete = registering ? 'new-password' : 'current-password';
+        password.minLength = registering ? 8 : 0;
+        $('#passwordHint').hidden = !registering;
+        $('#authTitle').textContent = registering ? 'Create your account' : 'Welcome back';
+        $('#authDescription').textContent = registering
+          ? 'Create a secure account to continue to GuruNear.'
+          : 'Sign in to your account to continue to GuruNear.';
+        error.textContent = '';
+      }
+
+      loginTab.addEventListener('click', () => setMode('login'));
+      registerTab.addEventListener('click', () => setMode('register'));
+      $('#passwordToggle').addEventListener('click', (event) => {
+        const button = event.currentTarget;
+        const showing = password.type === 'text';
+        password.type = showing ? 'password' : 'text';
+        button.textContent = showing ? 'Show' : 'Hide';
+        button.setAttribute('aria-label', showing ? 'Show password' : 'Hide password');
+        button.setAttribute('aria-pressed', String(!showing));
+      });
+
+      form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        if (busy) return;
+        error.textContent = '';
+        if (!email.validity.valid || !email.value.trim()) {
+          error.textContent = 'Enter a valid email address.';
+          email.focus();
+          return;
+        }
+        if (!password.value || (mode === 'register' && password.value.length < 8)) {
+          error.textContent = mode === 'register'
+            ? 'Choose a password with at least 8 characters.'
+            : 'Enter your password.';
+          password.focus();
+          return;
+        }
+
+        busy = true;
+        submitButton.disabled = true;
+        loginTab.disabled = true;
+        registerTab.disabled = true;
+        submitButton.textContent = mode === 'register' ? 'Creating account…' : 'Signing in…';
+        try {
+          const result = await apiRequest(`/api/auth/${mode}`, {
+            method: 'POST',
+            body: { email: email.value.trim(), password: password.value, role },
+            auth: false
+          });
+          if (!result?.token || !result?.user?._id || result.user.role !== role) {
+            throw new Error('GuruNear returned an invalid account response. Please try again.');
+          }
+          setSession({ token: result.token, user: sessionUser(result.user) });
+          location.replace(result.user.onboarded
+            ? (role === 'teacher' ? 'upload.html' : 'home.html')
+            : 'info.html');
+        } catch (requestError) {
+          error.textContent = requestError instanceof Error
+            ? requestError.message
+            : 'Your request could not be completed. Please try again.';
+        } finally {
+          busy = false;
+          submitButton.disabled = false;
+          loginTab.disabled = false;
+          registerTab.disabled = false;
+          submitButton.textContent = mode === 'register' ? 'Create account' : 'Sign in';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

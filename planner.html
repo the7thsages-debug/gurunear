@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Create your study plan – GuruNear</title>
+  <link rel="stylesheet" href="planner.css">
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="home.html" aria-label="GuruNear home">
+      <img src="image/gurunear-mark.jpg" alt="">
+      <span>GuruNear</span>
+    </a>
+    <div class="stats" id="stats" hidden>
+      <span>🔥 <b id="streak">0</b></span>
+      <span>⭐ <b id="xp">0</b></span>
+    </div>
+    <button class="secondary" id="logoutBtn" type="button">Log out</button>
+  </header>
+
+  <main>
+    <p class="notice" id="statusMessage" role="status">Loading your study planner…</p>
+
+    <section id="setupView">
+      <h1>Create your study plan</h1>
+      <p class="lead">Build a balanced schedule for your exam deadline. Your plan is saved to your account.</p>
+      <form id="planForm">
+        <label>Exam or study goal
+          <input name="goal" required maxlength="180" placeholder="e.g. Score 90% in Class 12 Physics">
+        </label>
+        <div class="row">
+          <label>Class or academic level
+            <input name="level" required maxlength="100" placeholder="e.g. Class 12">
+          </label>
+          <label>Education board
+            <select name="board">
+              <option>CBSE</option><option>ICSE</option><option>ISC</option>
+              <option>WBBSE</option><option>WBCHSE</option><option>Other State Board</option>
+              <option>IB / IGCSE</option><option>Other</option>
+            </select>
+          </label>
+        </div>
+        <label>Subjects and chapters
+          <textarea name="subjects" rows="3" required maxlength="800" placeholder="Physics: Mechanics, Optics | Chemistry: Organic, Equilibrium"></textarea>
+        </label>
+        <div class="row">
+          <label>Examination deadline
+            <input name="deadline" type="date" required>
+          </label>
+          <label>Daily available time
+            <select name="minutes">
+              <option value="60">1 hour</option>
+              <option value="90" selected>1.5 hours</option>
+              <option value="120">2 hours</option>
+              <option value="180">3 hours</option>
+              <option value="240">4 hours</option>
+            </select>
+          </label>
+        </div>
+        <fieldset>
+          <legend>Available study days</legend>
+          <div class="days-check">
+            <label><input type="checkbox" name="availableDays" value="Mon" checked> Mon</label>
+            <label><input type="checkbox" name="availableDays" value="Tue" checked> Tue</label>
+            <label><input type="checkbox" name="availableDays" value="Wed" checked> Wed</label>
+            <label><input type="checkbox" name="availableDays" value="Thu" checked> Thu</label>
+            <label><input type="checkbox" name="availableDays" value="Fri" checked> Fri</label>
+            <label><input type="checkbox" name="availableDays" value="Sat" checked> Sat</label>
+            <label><input type="checkbox" name="availableDays" value="Sun" checked> Sun</label>
+          </div>
+        </fieldset>
+        <div class="row">
+          <label>Current preparation
+            <select name="progress">
+              <option value="20">Just started</option>
+              <option value="40" selected>Some topics covered</option>
+              <option value="70">Mostly prepared</option>
+              <option value="90">Ready for revision</option>
+            </select>
+          </label>
+          <label>Revision needs
+            <select name="revision">
+              <option value="1">Light</option>
+              <option value="2" selected>Normal</option>
+              <option value="3">Heavy</option>
+            </select>
+          </label>
+        </div>
+        <label>Difficult subjects or chapters
+          <textarea name="hard" rows="2" maxlength="800" placeholder="e.g. Physics numericals, Organic chemistry"></textarea>
+        </label>
+        <label>Preferred language
+          <select name="lang">
+            <option>English</option><option>Bengali</option><option>Hindi</option>
+          </select>
+        </label>
+        <button class="primary" id="buildBtn" type="submit">Generate Study Plan</button>
+        <p class="error" id="setupError" role="alert" hidden></p>
+      </form>
+    </section>
+
+    <section id="planView" hidden>
+      <div class="plan-heading">
+        <div>
+          <h1 id="planTitle"></h1>
+          <p class="lead" id="planSummary"></p>
+        </div>
+        <div class="plan-actions">
+          <button class="secondary" id="editPlanBtn" type="button">Edit questionnaire</button>
+          <button class="secondary" id="regenerateBtn" type="button">Regenerate</button>
+          <button class="secondary" id="resetBtn" type="button">Clear plan</button>
+        </div>
+      </div>
+      <div class="progress"><div id="overallBar"></div></div>
+      <p class="small" id="overallText"></p>
+      <div class="tabs" role="tablist">
+        <button type="button" class="tab active" data-view="daily">Daily</button>
+        <button type="button" class="tab" data-view="weekly">Weekly</button>
+        <button type="button" class="tab" data-view="subjects">Subjects</button>
+      </div>
+      <div id="schedule"></div>
+    </section>
+  </main>
+
+  <div class="loader" id="loader" hidden role="status">
+    <div class="spinner"></div><p id="loaderText">Generating…</p>
+  </div>
+  <script src="planner.js"></script>
+</body>
+</html>

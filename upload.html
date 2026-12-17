@@ -1,0 +1,128 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>My portfolio – GuruNear</title><link rel="stylesheet" href="css/style.css"></head><body>
+<header id="nav"></header>
+<main class="formpage"><div class="card">
+  <h1>Your portfolio</h1><p class="hint">আপনার পোর্টফোলিও · You can come back and edit this any time.</p>
+  <p class="hint">Privacy: when you save, your name, photo, subject, location, centre, bio, contact number, fees, gallery and demo video are visible to signed-in users. Media URLs may also be viewed by anyone you share them with. Do not add details you do not want to share.</p>
+  <form id="f" novalidate>
+    <label for="photo">Face picture (JPG, PNG or WebP; up to 2 MB)</label>
+    <input id="photo" type="file" accept="image/jpeg,image/png,image/webp"><div class="previews" id="photoPrev"></div>
+    <div class="row"><div><label for="name">Name</label><input id="name"></div>
+                     <div><label for="subject">Subject</label><select id="subject"></select></div></div>
+    <label for="centre">Coaching centre name</label><input id="centre">
+    <label for="gallery">Slider pictures – you and your centre (max 10, up to 2 MB each)</label>
+    <input id="gallery" type="file" accept="image/jpeg,image/png,image/webp" multiple><div class="previews" id="galPrev"></div>
+    <section class="demo-video-upload" aria-labelledby="demoVideoHeading">
+      <h2 id="demoVideoHeading">Demo class video</h2>
+      <p class="hint">Upload one short class video so students can experience your teaching style before deciding whether your classes suit their learning needs. MP4 or WebM, up to 15 MB.</p>
+      <label for="demoVideoTitle">Video title (optional)</label><input id="demoVideoTitle" maxlength="100" placeholder="e.g. Class 10 Mathematics: Quadratic Equations">
+      <label for="demoVideo">Choose demo class video</label><input id="demoVideo" type="file" accept="video/mp4,video/webm" aria-describedby="demoVideoStatus">
+      <p class="hint" id="demoVideoStatus" role="status">No demo video uploaded.</p>
+      <button class="btn alt" id="removeDemoVideo" type="button" hidden>Remove demo video</button>
+    </section>
+    <label for="about">About you / আপনার সম্পর্কে</label><textarea id="about" rows="5"></textarea>
+    <label for="phone">Contact number</label><input id="phone" type="tel" inputmode="numeric" maxlength="15">
+    <div class="row"><div><label for="monthly">Fee per month (₹)</label><input id="monthly" type="number" min="1" step="1"></div>
+                     <div><label for="entry">Entry fee (₹, 0 if none)</label><input id="entry" type="number" min="0" step="1" value="0"></div></div>
+    <p class="err" id="err" role="alert"></p>
+    <button class="btn dark" type="submit" style="width:100%">Save portfolio</button>
+  </form>
+</div></main>
+<script src="js/app.js"></script>
+<script>
+(()=>{
+const s=requireSession('teacher');if(!s)return;nav();
+(async()=>{
+try{
+const p=getProfile(s.email);
+if(!p){location.href='info.html';return}
+const old=(await getTeachersWithPhotos({mine:true}))[0]||{};
+let photo=old.photo||'',gallery=[...(old.gallery||[])];
+let demoVideoFile=null,demoVideoRemoved=false;
+fillSelect($('#subject'),SUBJECTS,'Select subject');
+$('#name').value=old.name||p.name;$('#subject').value=old.subject||p.subject;$('#centre').value=old.centre||'';
+$('#about').value=old.about||'';$('#phone').value=old.phone||'';$('#monthly').value=old.monthly??'';$('#entry').value=old.entry??0;
+$('#demoVideoTitle').value=old.demoVideo?.title||'';
+if(old.demoVideo){$('#demoVideoStatus').textContent=`Current video: ${old.demoVideo.fileName||old.demoVideo.title}`;$('#removeDemoVideo').hidden=false}
+
+function draw(){
+  $('#photoPrev').innerHTML=photo?`<div><img src="${photo}" alt="Face"></div>`:'';
+  $('#galPrev').innerHTML=gallery.map((g,i)=>`<div><img src="${g}" alt="Slide ${i+1}"><button type="button" data-i="${i}" aria-label="Remove picture">×</button></div>`).join('');
+  $$('#galPrev button').forEach(b=>b.onclick=()=>{gallery.splice(+b.dataset.i,1);draw()});
+}
+draw();
+$('#photo').onchange=async e=>{
+  if(!e.target.files[0])return;
+  try{
+    photo=await fileToData(e.target.files[0],400);
+    $('#err').textContent='';
+    draw();
+  }catch(error){
+    $('#err').textContent=error instanceof Error?error.message:'Could not process the profile photo.';
+    e.target.value='';
+  }
+};
+$('#gallery').onchange=async e=>{
+  for(const f of e.target.files){
+    if(gallery.length>=10){$('#err').textContent='Maximum 10 slider pictures.';break}
+    try{gallery.push(await fileToData(f,900))}
+    catch(error){$('#err').textContent=error instanceof Error?error.message:'Could not process a gallery photo.';break}
+  }
+  e.target.value='';draw();
+};
+$('#demoVideo').onchange=e=>{
+  const file=e.target.files[0];
+  if(!file)return;
+  if(!['video/mp4','video/webm'].includes(file.type)){
+    $('#err').textContent='Choose an MP4 or WebM demo video.';
+    e.target.value='';return;
+  }
+  if(file.size>15*1024*1024){
+    $('#err').textContent='Demo videos must be 15 MB or smaller.';
+    e.target.value='';return;
+  }
+  demoVideoFile=file;demoVideoRemoved=false;$('#err').textContent='';
+  $('#demoVideoStatus').textContent=`Selected: ${file.name}`;
+  $('#removeDemoVideo').hidden=false;
+};
+$('#removeDemoVideo').onclick=()=>{
+  demoVideoFile=null;demoVideoRemoved=true;$('#demoVideo').value='';$('#demoVideoTitle').value='';
+  $('#demoVideoStatus').textContent='The demo video will be removed when you save.';
+  $('#removeDemoVideo').hidden=true;
+};
+$('#f').onsubmit=async e=>{
+  e.preventDefault();
+  const name=$('#name').value.trim(),subject=$('#subject').value,phone=$('#phone').value.trim();
+  const monthly=Number($('#monthly').value),entry=Number($('#entry').value);
+  if(!name||!subject||!/^\d{8,15}$/.test(phone)||!Number.isFinite(monthly)||monthly<=0||!Number.isFinite(entry)||entry<0)
+    return $('#err').textContent='Enter your name, subject, valid phone number, a monthly fee above 0 and an entry fee of 0 or more.';
+  $('#err').textContent='';
+  const submit=$('#f button[type="submit"]');
+  if(submit){submit.disabled=true;submit.textContent='Saving portfolio…'}
+  try{
+    if(!photo)throw new Error('Upload a face picture before publishing your portfolio.');
+    await saveTeacher({
+      name,subject,centre:$('#centre').value.trim(),
+      about:$('#about').value.trim(),phone,monthly,entry
+    });
+    if(photo.startsWith('data:'))await uploadTeacherPhoto(photo);
+    for(const url of old.gallery||[]){
+      if(!gallery.includes(url))await deleteTeacherGallery(url);
+    }
+    const newGallery=gallery.filter(value=>value.startsWith('data:'));
+    if(newGallery.length)await uploadTeacherGallery(newGallery);
+    if(demoVideoFile)await saveDemoVideo(s.email,demoVideoFile,$('#demoVideoTitle').value);
+    else if(demoVideoRemoved&&old.demoVideo)await removeDemoVideo();
+    await finishTeacherProfile();
+    location.href='home.html';
+  }catch(error){
+    $('#err').textContent=error instanceof Error?error.message:'Could not save the demo video.';
+  }finally{
+    if(submit){submit.disabled=false;submit.textContent='Save portfolio'}
+  }
+};
+}catch(error){
+  $('#err').textContent=error instanceof Error?error.message:'Could not load portfolio images.';
+}
+})();
+})();
+</script></body></html>

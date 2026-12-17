@@ -1,0 +1,74 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Your details – GuruNear</title><link rel="stylesheet" href="css/style.css"></head><body>
+<header id="nav"></header>
+<main class="formpage"><div class="card">
+  <h1>Tell us about you</h1><p class="hint">আপনার তথ্য দিন · This helps us open the next page.</p>
+  <p class="hint">Privacy: your email is used to sign in, and your password is stored as a secure hash. Your information and plans are saved to your account, which you can access on another device by signing in. Teacher locations are shown on published profiles. GuruNear does not request GPS or read your device location.</p>
+  <form id="f" novalidate>
+    <label for="name">Full name / পুরো নাম</label><input id="name" required>
+    <div class="row"><div><label for="country">Country</label><select id="country"></select></div>
+                     <div><label for="state">State</label><select id="state"></select></div></div>
+    <div class="row"><div><label for="district">District</label><select id="district"></select></div>
+                     <div><label for="region">Region / area</label><input id="region" placeholder="e.g. Salt Lake"></div></div>
+    <div class="row"><div><label for="board" id="boardL">Board</label><select id="board"></select></div>
+                     <div><label for="stream">Stream</label><select id="stream"></select></div></div>
+    <div id="teacherOnly" hidden><label for="subject">Subject you teach</label><select id="subject"></select></div>
+    <p class="err" id="err" role="alert"></p>
+    <button class="btn dark" style="width:100%">Save and continue</button>
+  </form>
+</div></main>
+<script src="js/app.js"></script>
+<script>
+(async()=>{
+nav();
+const params=new URLSearchParams(location.search);
+const requestedRole=params.get('role');
+let s=getSession();
+if(params.get('newSession')==='1'||!s?.token||!s?.user?._id){
+  if(requestedRole!=='student'&&requestedRole!=='teacher'){location.replace('index.html');return}
+  const submit=$('#f button');
+  submit.disabled=true;
+  try{
+    if(location.protocol==='file:')throw new Error('Open the deployed GuruNear website to start a private session.');
+    const data=await apiRequest('/api/auth/guest',{method:'POST',body:{role:requestedRole}});
+    saveGuestSession(data);
+    s=requireSession();
+    history.replaceState(null,'','info.html');
+    submit.disabled=false;
+  }catch(error){
+    $('#err').textContent=error instanceof Error?error.message:'Could not start your private session.';
+    return;
+  }
+}else{
+  s=requireSession();
+  if(!s)return;
+}
+nav();
+const old=getProfile()||{};
+linkLocation($('#country'),$('#state'),$('#district'),old);
+fillSelect($('#board'),BOARDS,'Select board');fillSelect($('#stream'),STREAMS,'Select stream');fillSelect($('#subject'),SUBJECTS,'Select subject');
+if(s.role==='teacher'){$('#teacherOnly').hidden=false;$('#boardL').textContent="Board you teach"}
+$('#name').value=old.name||'';$('#region').value=old.region||'';$('#board').value=old.board||'';$('#stream').value=old.stream||'';$('#subject').value=old.subject||'';
+
+$('#f').onsubmit=async e=>{
+  e.preventDefault();
+  const p={role:s.role,name:$('#name').value.trim(),country:$('#country').value,state:$('#state').value,district:$('#district').value,
+           region:$('#region').value.trim(),board:$('#board').value,stream:$('#stream').value};
+  if(!p.name||!p.country||!p.state||!p.district||!p.board||!p.stream)return $('#err').textContent='Please fill in every field.';
+  if(s.role==='teacher'){p.subject=$('#subject').value;if(!p.subject)return $('#err').textContent='Choose your subject.'}
+  const submit=$('#f button');
+  submit.disabled=true;
+  try{
+    await saveProfile(s.email,p);
+    location.href=s.role==='teacher'?'upload.html':'home.html';
+  }catch(error){
+    $('#err').textContent=error instanceof Error?error.message:'Your details could not be saved.';
+  }finally{
+    submit.disabled=false;
+  }
+};
+})();
+</script></body></html>
+
+
+
+
